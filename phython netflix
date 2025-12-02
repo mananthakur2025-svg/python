@@ -1,0 +1,71 @@
+import streamlit as st
+from pathlib import Path
+
+st.set_page_config(page_title="Netflix Demo", layout="wide")
+
+# ---- SAMPLE MOVIE DATA ----
+MOVIES = [
+    {"title": "Stranger Things", "image": "images/movie1.jpg", "genre": "Sci-Fi"},
+    {"title": "Money Heist", "image": "images/movie2.jpg", "genre": "Thriller"},
+    {"title": "The Witcher", "image": "images/movie3.jpg", "genre": "Fantasy"},
+    {"title": "Breaking Bad", "image": "images/movie4.jpg", "genre": "Drama"},
+    {"title": "Narcos", "image": "images/movie5.jpg", "genre": "Crime"},
+]
+
+GENRES = ["All", "Sci-Fi", "Thriller", "Fantasy", "Drama", "Crime"]
+
+# ---- HEADER ----
+st.markdown(
+    """
+    <h1 style='color:#E50914; text-align:center; font-size:50px;'>
+        NETFLIX DEMO
+    </h1>
+    """,
+    unsafe_allow_html=True
+)
+
+st.write("### Search your favorite movies")
+
+# ---- SEARCH + FILTER ----
+col1, col2 = st.columns([3,1])
+
+with col1:
+    query = st.text_input("Search", placeholder="Search titles...")
+
+with col2:
+    genre_filter = st.selectbox("Genre", GENRES)
+
+# ---- FILTER DATA ----
+def filter_movies():
+    filtered = MOVIES
+    if query:
+        filtered = [m for m in filtered if query.lower() in m["title"].lower()]
+    if genre_filter != "All":
+        filtered = [m for m in filtered if m["genre"] == genre_filter]
+    return filtered
+
+movies_to_display = filter_movies()
+
+# ---- MOVIE GRID ----
+st.write("## Movies")
+cols = st.columns(4)
+
+for i, movie in enumerate(movies_to_display):
+    with cols[i % 4]:
+        if Path(movie["image"]).exists():
+            st.image(movie["image"], use_container_width=True)
+        else:
+            st.write("❌ Image missing")
+        st.write(f"**{movie['title']}**")
+        st.caption(movie["genre"])
+
+# ---- FOOTER ----
+st.markdown(
+    """
+    <hr>
+    <p style="text-align:center; opacity:0.6;">
+        Streamlit Netflix Demo • Created for learning
+    </p>
+    """,
+    unsafe_allow_html=True
+)
